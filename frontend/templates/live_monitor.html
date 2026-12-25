@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Live Monitoring — NetSentry{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Live Packet Monitoring</h1>
+    <p class="page-subtitle">Capture authorized traffic via Scapy + Npcap or replay offline sample datasets.</p>
+  </div>
+  <div class="header-actions">
+    <button id="btn-refresh-ifaces" class="btn btn-sm" type="button">Refresh Interfaces</button>
+    <button id="btn-sim-load" class="btn btn-sm" type="button">Load Sample CSV</button>
+    <button id="btn-sim-pcap" class="btn btn-sm" type="button">Replay Sample PCAP</button>
+  </div>
+</div>
+
+<div id="env-banner" class="banner info">Checking Npcap, Scapy, and Windows privilege status...</div>
+<div id="capture-error-banner" class="banner error hidden"></div>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Capture Controls</h2>
+      <div class="card-subtitle">Select an interface and start/stop background capture without blocking the dashboard.</div>
+    </div>
+    <div class="status-pill">
+      <span id="live-status-dot" class="status-dot"></span>
+      <span id="live-status-text">Idle</span>
+    </div>
+  </div>
+
+  <div class="controls-row">
+    <div class="field grow">
+      <label for="iface-select">Network Interface</label>
+      <select id="iface-select">
+        <option value="">Detecting interfaces...</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="bpf-filter">BPF Filter (optional)</label>
+      <input id="bpf-filter" type="text" placeholder="e.g. tcp or udp port 53" />
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button id="btn-start-capture" class="btn btn-success" type="button">Start Capture</button>
+      <button id="btn-stop-capture" class="btn btn-danger" type="button" disabled>Stop Capture</button>
+    </div>
+  </div>
+
+  <div class="metric-grid" style="margin-top: 16px;">
+    <div class="metric-box">
+      <div class="label">Selected Interface</div>
+      <div id="stat-iface" class="val" style="font-size:13px; word-break:break-word;">None</div>
+    </div>
+    <div class="metric-box">
+      <div class="label">Packets Captured</div>
+      <div id="stat-captured" class="val">0</div>
+    </div>
+    <div class="metric-box">
+      <div class="label">Unique Src IPs</div>
+      <div id="stat-src-ips" class="val">0</div>
+    </div>
+    <div class="metric-box">
+      <div class="label">Capture Uptime</div>
+      <div id="stat-uptime" class="val">0.0s</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Live Traffic Feed</h2>
+      <div class="card-subtitle">Metadata only (no raw packet payloads stored). Showing newest packets first.</div>
+    </div>
+    <div class="controls-row">
+      <select id="filter-proto" aria-label="Filter protocol">
+        <option value="ALL">All Protocols</option>
+        <option value="TCP">TCP</option>
+        <option value="UDP">UDP</option>
+        <option value="DNS">DNS</option>
+        <option value="ICMP">ICMP</option>
+      </select>
+      <select id="filter-source" aria-label="Filter data source">
+        <option value="all">All Sources</option>
+        <option value="live">Live Only</option>
+        <option value="sample_simulation">Simulated CSV</option>
+        <option value="pcap_replay">PCAP Replay</option>
+        <option value="zeek">Zeek</option>
+        <option value="suricata">Suricata</option>
+      </select>
+      <input id="filter-search" type="text" placeholder="Search IP, port, domain..." />
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Source</th>
+          <th>Destination</th>
+          <th>Protocol</th>
+          <th>Flags</th>
+          <th>Length</th>
+          <th>DNS / Info</th>
+          <th>Origin</th>
+        </tr>
+      </thead>
+      <tbody id="live-packets-tbody">
+        <tr><td colspan="8" class="empty-state">No packets captured yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/live_monitor.js') }}"></script>
+{% endblock %}

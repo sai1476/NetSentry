@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; ML Evaluation — NetSentry{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Reports &amp; Model Evaluation</h1>
+    <p class="page-subtitle">Export JSON/CSV security reports and inspect honest Isolation Forest evaluation metrics.</p>
+  </div>
+  <div class="header-actions">
+    <a href="/api/reports/export/json" class="btn btn-primary">Download JSON Report</a>
+    <a href="/api/reports/export/csv" class="btn btn-success">Download CSV Alerts</a>
+    <button id="btn-retrain-ml" class="btn" type="button">Retrain &amp; Evaluate ML</button>
+  </div>
+</div>
+
+<div id="report-source-banner" class="banner info hidden"></div>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Packets in Report</div>
+    <div id="rep-packets" class="kpi-value">0</div>
+    <div id="rep-bytes" class="kpi-meta">0 B total</div>
+  </div>
+  <div class="kpi-card ok">
+    <div class="kpi-label">Unique Hosts</div>
+    <div id="rep-hosts" class="kpi-value">0</div>
+    <div id="rep-dns" class="kpi-meta">0 DNS queries</div>
+  </div>
+  <div class="kpi-card warn">
+    <div class="kpi-label">Total Alerts</div>
+    <div id="rep-alerts" class="kpi-value">0</div>
+    <div id="rep-unack" class="kpi-meta">0 unacknowledged</div>
+  </div>
+  <div class="kpi-card crit">
+    <div class="kpi-label">ML Hosts Flagged</div>
+    <div id="rep-ml-flagged" class="kpi-value">0</div>
+    <div id="rep-ml-scored" class="kpi-meta">0 hosts scored</div>
+  </div>
+</section>
+
+<section class="grid-equal">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Isolation Forest Evaluation</h2>
+        <div class="card-subtitle">Measured strictly on held-out synthetic sample data</div>
+      </div>
+    </div>
+    <div id="ml-eval-metrics" class="metric-grid">
+      <div class="empty-state">Model evaluation not available yet.</div>
+    </div>
+    <div id="ml-disclaimer" class="card-subtitle" style="margin-top: 12px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Anomaly Score Distribution</h2>
+        <div class="card-subtitle">Top scored source hosts from latest ML scan</div>
+      </div>
+    </div>
+    <div id="chart-ml-scores" class="chart-box">
+      <div class="empty-state">Run an ML anomaly scan after capturing or loading traffic.</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Saved Report Exports</h2>
+      <div class="card-subtitle">Previously generated reports in <code>data/exports/</code></div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Filename</th>
+          <th>Format</th>
+          <th>Size</th>
+          <th>Generated</th>
+          <th>Download</th>
+        </tr>
+      </thead>
+      <tbody id="exports-tbody">
+        <tr><td colspan="5" class="empty-state">No exported files yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

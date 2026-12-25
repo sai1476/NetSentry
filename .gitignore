@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+*.local
+
+# NetSentry runtime data
+logs/*.log
+logs/*.jsonl
+data/captures/*.pcap
+data/captures/*.pcapng
+data/exports/*.json
+data/exports/*.csv
+!data/sample/*
+!data/captures/.gitkeep
+!data/exports/.gitkeep
+!logs/.gitkeep
+
+# Trained ML artifacts (re-generated on startup or training)
+ml/artifacts/*.joblib
+!ml/artifacts/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+*.swp

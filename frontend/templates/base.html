@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}NetSentry — Network Intrusion Detection{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/netsentry-logo.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='images/netsentry-logo.svg') }}" alt="NetSentry logo" />
+        <div>
+          <div class="brand-title">NetSentry</div>
+          <div class="brand-sub">Windows IDS / SOC</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="/dashboard" class="nav-link {% if active_page == 'overview' %}active{% endif %}">
+          <span class="nav-left"><span class="nav-icon">&#9673;</span>Overview</span>
+        </a>
+        <a href="/live-monitor" class="nav-link {% if active_page == 'live' %}active{% endif %}">
+          <span class="nav-left"><span class="nav-icon">&#9678;</span>Live Monitoring</span>
+        </a>
+        <a href="/alerts" class="nav-link {% if active_page == 'alerts' %}active{% endif %}">
+          <span class="nav-left"><span class="nav-icon">&#9888;</span>Security Alerts</span>
+          <span id="sidebar-alert-count" class="nav-badge hidden">0</span>
+        </a>
+        <a href="/reports" class="nav-link {% if active_page == 'reports' %}active{% endif %}">
+          <span class="nav-left"><span class="nav-icon">&#128196;</span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span id="sidebar-capture-dot" class="status-dot"></span>
+          <span id="sidebar-capture-text">Capture Idle</span>
+        </div>
+        <div style="margin-top: 10px;">
+          Authorized monitoring only. Raw payloads are never stored.
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Security Alerts — NetSentry{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Security Alerts</h1>
+    <p class="page-subtitle">Rule-based detections, Isolation Forest deviations, and optional Zeek / Suricata events.</p>
+  </div>
+  <div class="header-actions">
+    <button id="btn-run-ml" class="btn btn-primary btn-sm" type="button">Run ML Anomaly Scan</button>
+    <button id="btn-toggle-import" class="btn btn-sm" type="button">Import Zeek / Suricata</button>
+    <button id="btn-clear-alerts" class="btn btn-danger btn-sm" type="button">Clear Alerts</button>
+  </div>
+</div>
+
+<section id="integration-panel" class="card hidden">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Optional Zeek / Suricata Log Adapter</h2>
+      <div class="card-subtitle">Paste JSON-lines from Zeek (<code>conn.log</code>, <code>dns.log</code>, <code>notice.log</code>) or Suricata (<code>eve.json</code>).</div>
+    </div>
+    <span id="integration-status-text" class="card-subtitle"></span>
+  </div>
+  <div class="controls-row" style="margin-bottom: 10px;">
+    <div class="field">
+      <label for="integration-tool">Format</label>
+      <select id="integration-tool">
+        <option value="suricata">Suricata EVE JSON</option>
+        <option value="zeek">Zeek JSON Log</option>
+      </select>
+    </div>
+    <button id="btn-import-log" class="btn btn-success" type="button">Import Events</button>
+  </div>
+  <textarea id="integration-content" rows="5" style="width:100%; font-family:var(--font-mono); font-size:12px;" placeholder='Paste JSON lines here, e.g. {"event_type":"alert","src_ip":"198.51.100.7","dest_ip":"10.0.0.5","proto":"TCP","alert":{"signature":"Test Alert","severity":2,"signature_id":100001}}'></textarea>
+</section>
+
+<section class="kpi-grid">
+  <div class="kpi-card crit">
+    <div class="kpi-label">Critical</div>
+    <div id="sev-critical" class="kpi-value">0</div>
+  </div>
+  <div class="kpi-card warn">
+    <div class="kpi-label">High</div>
+    <div id="sev-high" class="kpi-value">0</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Medium</div>
+    <div id="sev-medium" class="kpi-value">0</div>
+  </div>
+  <div class="kpi-card ok">
+    <div class="kpi-label">Low</div>
+    <div id="sev-low" class="kpi-value">0</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="controls-row">
+    <div class="field">
+      <label for="alert-severity">Severity</label>
+      <select id="alert-severity">
+        <option value="all">All Severities</option>
+        <option value="critical">Critical</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="alert-category">Category</label>
+      <select id="alert-category">
+        <option value="all">All Categories</option>
+        <option value="port_scan">Port Scan</option>
+        <option value="suspicious_connection">Suspicious Connection</option>
+        <option value="dns_anomaly">DNS Anomaly</option>
+        <option value="traffic_threshold">Traffic Threshold</option>
+        <option value="ml_anomaly">ML Anomaly</option>
+        <option value="suricata_alert">Suricata Alert</option>
+        <option value="zeek_notice">Zeek Notice</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="alert-source">Data Source</label>
+      <select id="alert-source">
+        <option value="all">All Sources</option>
+        <option value="live">Live Capture</option>
+        <option value="sample_simulation">Simulated CSV</option>
+        <option value="pcap_replay">PCAP Replay</option>
+        <option value="zeek">Zeek</option>
+        <option value="suricata">Suricata</option>
+      </select>
+    </div>
+    <div class="field grow">
+      <label for="alert-search">Search Alerts</label>
+      <input id="alert-search" type="text" placeholder="Search Alert ID, IP, reason, evidence..." />
+    </div>
+    <button id="btn-apply-filters" class="btn" type="button">Filter</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Alert Log</h2>
+      <div class="card-subtitle">Click "Evidence" on any alert to inspect supporting metrics and rule context.</div>
+    </div>
+    <span id="alerts-count-label" class="card-subtitle mono">0 alerts</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Alert ID</th>
+          <th>Timestamp</th>
+          <th>Severity</th>
+          <th>Category</th>
+          <th>Source &rarr; Dest</th>
+          <th>Origin</th>
+          <th>Reason</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="alerts-tbody">
+        <tr><td colspan="8" class="empty-state">No alerts match the current filter.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}

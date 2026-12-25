@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Overview — NetSentry{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Security Operations Overview</h1>
+    <p class="page-subtitle">Real-time packet telemetry, protocol distribution, and intrusion detection summary.</p>
+  </div>
+  <div class="header-actions">
+    <a href="/live-monitor" class="btn btn-primary">Live Capture Controls</a>
+    <button id="btn-load-sample" class="btn" type="button">Load Sample Traffic</button>
+    <button id="btn-replay-pcap" class="btn" type="button">Replay Sample PCAP</button>
+    <button id="btn-clear-session" class="btn btn-danger btn-sm" type="button">Reset Data</button>
+  </div>
+</div>
+
+<div id="source-banner" class="banner info hidden"></div>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Packets</div>
+    <div id="kpi-packets" class="kpi-value">0</div>
+    <div id="kpi-bytes" class="kpi-meta">0 B analyzed</div>
+  </div>
+  <div class="kpi-card ok">
+    <div class="kpi-label">Monitored Connections</div>
+    <div id="kpi-connections" class="kpi-value">0</div>
+    <div id="kpi-hosts" class="kpi-meta">0 src / 0 dst hosts</div>
+  </div>
+  <div class="kpi-card warn">
+    <div class="kpi-label">Suspicious Events</div>
+    <div id="kpi-alerts" class="kpi-value">0</div>
+    <div id="kpi-unack" class="kpi-meta">0 unacknowledged</div>
+  </div>
+  <div class="kpi-card crit">
+    <div class="kpi-label">Critical Alerts</div>
+    <div id="kpi-critical" class="kpi-value">0</div>
+    <div id="kpi-ml" class="kpi-meta">ML anomalies: 0</div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Network Activity Timeline</h2>
+        <div class="card-subtitle">Packets observed per 5-second interval</div>
+      </div>
+      <span id="timeline-total-label" class="card-subtitle mono">No traffic yet</span>
+    </div>
+    <div id="chart-timeline" class="chart-box">
+      <div class="empty-state">Start live capture or load sample traffic to plot activity.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Protocol Distribution</h2>
+        <div class="card-subtitle">TCP, UDP, DNS, ICMP and other IP traffic</div>
+      </div>
+    </div>
+    <div id="chart-protocols" class="chart-box">
+      <div class="empty-state">No packets recorded yet.</div>
+    </div>
+  </div>
+</section>
+
+<section class="grid-equal">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Top Destination Ports</h2>
+        <div class="card-subtitle">Most frequently targeted transport ports</div>
+      </div>
+    </div>
+    <div id="chart-ports" class="chart-box">
+      <div class="empty-state">No port metadata yet.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Alert Severity Breakdown</h2>
+        <div class="card-subtitle">Rule-based, ML, and optional integration alerts</div>
+      </div>
+    </div>
+    <div id="chart-severity" class="chart-box">
+      <div class="empty-state">No security alerts triggered.</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Recent Security Alerts</h2>
+      <div class="card-subtitle">Latest events emitted by NetSentry detection modules</div>
+    </div>
+    <a href="/alerts" class="btn btn-sm">View All Alerts</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Time</th>
+          <th>Severity</th>
+          <th>Category</th>
+          <th>Source &rarr; Dest</th>
+          <th>Source Type</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody id="recent-alerts-tbody">
+        <tr><td colspan="7" class="empty-state">No alerts yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
